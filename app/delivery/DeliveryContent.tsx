@@ -8,6 +8,7 @@ import Footer from "../components/Footer";
 import menu from "./delivery-menu.json";
 import imageMap from "./delivery-image-map.json";
 import styles from "./delivery.module.css";
+import { DELIVERY_CATALOG_STORE_ID, DELIVERY_CATALOG_URL, liveDeliveryProducts, type DeliveryMenuProduct } from "../lib/deliveryCatalogParse";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 import MainKingstonWebChat from "./MainKingstonWebChat";
 import NearMeFaq from "../components/NearMeFaq";
@@ -20,6 +21,9 @@ type Product = { publicProductId: string; name: string; tier: Tier; category: st
 type Filter = "ALL" | Tier;
 
 const fallbackProducts = menu.products as Product[];
+function present(products: Product[]) {
+  return products.map((product) => ({ ...product, images: product.images.map((src) => (imageMap as Record<string, string>)[src] || src) }));
+}
 const filters: Filter[] = ["ALL", "Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 const tierOrder: Tier[] = ["Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 
@@ -67,8 +71,8 @@ function ProductPricing({ product }: { product: Product }) {
   </div>;
 }
 
-export default function DeliveryContent() {
-  const [products, setProducts] = useState<Product[]>(fallbackProducts);
+export default function DeliveryContent({ initialProducts }: { initialProducts?: DeliveryMenuProduct[] }) {
+  const [products, setProducts] = useState<Product[]>(() => present(initialProducts?.length ? initialProducts as Product[] : fallbackProducts));
   const [filter, setFilter] = useState<Filter>("ALL");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Product | null>(null);
@@ -89,10 +93,13 @@ export default function DeliveryContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://milestone-1-demo.vercel.app/api/catalog?store=MK", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => {
-        if (Array.isArray(payload.products) && payload.products.length >= 50 && payload.products.every((product: Product) => product.publicProductId && product.tier && Array.isArray(product.images))) setProducts((payload.products as Product[]).map((product) => ({ ...product, images: product.images.map((src) => (imageMap as Record<string, string>)[src] || src) })));
+    fetch(DELIVERY_CATALOG_URL, { signal: controller.signal })
+      .then(async (response) => {
+        const text = await response.text();
+        let payload: Record<string, unknown> | null = null;
+        try { payload = JSON.parse(text) as Record<string, unknown>; } catch { payload = null; }
+        const live = liveDeliveryProducts(response.status, payload, DELIVERY_CATALOG_STORE_ID);
+        if (live?.length) setProducts(present(live as Product[]));
       })
       .catch(() => {});
     return () => controller.abort();
