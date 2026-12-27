@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCigaretteSnapshot, reconcileSurfaceItems, snapshotHeaders } from "../../lib/cigaretteFeed";
 import { allFlowers, allItems } from "../../lib/products";
-import { getTvData } from "../../lib/tvStock";
+import { getTvData } from "../../lib/fullPos";
 
 export const runtime = "nodejs";
 
@@ -22,9 +22,9 @@ export async function GET(request: Request) {
     staticItems: allItems,
   });
 
-  let payload = body;
+  let payload: unknown[] = body;
   if (type === "items" && Array.isArray(body)) {
-    payload = reconcileSurfaceItems(body as ShelfItem[], snap.items, snap.tv.show);
+    payload = reconcileSurfaceItems(body as ShelfItem[], [], snap.tv.show);
     headers["x-tv-data-item-count"] = String(payload.length);
   }
 

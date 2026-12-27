@@ -1,3 +1,4 @@
+import RefreshStoreMenu from "./components/RefreshStoreMenu";
 import CigaretteStateProvider from "./components/CigaretteStateProvider";
 import FleetContentProvider from "./components/FleetContentProvider";
 import FullNameNap from "./components/FullNameNap";
@@ -160,6 +161,7 @@ export default async function RootLayout({
         />
       </head>
       <body>
+        <RefreshStoreMenu />
         <Link className="deliveryAnnouncement" href="/weed-delivery-toronto">
           EXPLORE WEED DELIVERY
         </Link>
