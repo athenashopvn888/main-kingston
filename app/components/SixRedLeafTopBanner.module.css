@@ -1,0 +1,48 @@
+.banner {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0;
+  padding: 0 16px;
+}
+
+.link {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 12px;
+  line-height: 0;
+}
+
+.link:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+.desktopImage,
+.mobileImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.desktopImage {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .banner {
+    margin: 20px 0;
+    padding: 0 24px;
+  }
+
+  .desktopImage {
+    display: block;
+  }
+
+  .mobileImage {
+    display: none;
+  }
+}
