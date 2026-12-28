@@ -148,6 +148,26 @@ export const CIGARETTES_LP_FAQS: StoreFaq[] = [
     q: "Where do nicotine devices sit relative to this Kingston Road cigarette page?",
     a: "Nicotine vapes have their own Upper Beaches page and the /items/vapes list. This page is only the retail cigarette category at the Kingston Road storefront. Tobacco and nicotine products are addictive.",
   },
+  {
+    q: "Does the Kingston Rd and Main St counter sell cigarette packs and cartons only?",
+    a: "Yes. Main Kingston Cannabis at 615 Kingston Rd sells cigarette packs and cartons only. Adults 19+ need valid photo ID. This Upper Beaches door is a packs-and-cartons counter.",
+  },
+  {
+    q: "Where is the 24-hour cigarette counter at Kingston Rd and Main St in the Upper Beaches?",
+    a: "Walk into Main Kingston Cannabis at 615 Kingston Rd, Toronto, ON M4E 1R3, where Kingston Road meets Main Street in the Upper Beaches. The door is open 24 hours daily. Call +1 289 460 0130.",
+  },
+  {
+    q: "Where do live pack and carton prices for this Upper Beaches cigarette shelf appear?",
+    a: "Posted pack and carton names and prices come from the live cigarette menu for 615 Kingston Rd. Open a product card on this page or /items/cigarettes. Availability can change, so confirm at the counter.",
+  },
+  {
+    q: "Do adults need photo ID to buy cigarette packs or cartons at 615 Kingston Rd?",
+    a: "Yes. Adults 19+ must show valid government photo ID at every hour, including overnight. The Kingston Road and Main Street shop in the Upper Beaches checks ID before a pack or carton sale.",
+  },
+  {
+    q: "Should I walk in or use delivery for cigarette packs and cartons on Kingston Road?",
+    a: "Cigarette packs and cartons are sold at the walk-in counter at 615 Kingston Rd, open 24 hours daily. Weed delivery from this Upper Beaches shop is a separate dispatcher path with a $60 product minimum; the dispatcher confirms destination eligibility. For packs and cartons in hand, walk in or call +1 289 460 0130.",
+  },
 ];
 
 export const DISPENSARY_LP_FAQS: StoreFaq[] = [

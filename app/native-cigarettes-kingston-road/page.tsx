@@ -17,7 +17,11 @@ import {
   pageUrl,
 } from "../lib/organicPaths";
 import { STORE_NAP } from "../lib/storeNap";
+import { getLiveMenu } from "../lib/liveMenu";
+import { getItemPriceDisplay } from "../lib/itemPricing";
+import SafeImage from "../components/SafeImage";
 import styles from "../visit/visit.module.css";
+import localStyles from "./page.module.css";
 
 const PAGE_URL = pageUrl(CIGARETTES_LP_PATH);
 
@@ -38,11 +42,65 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+function isCigaretteCategory(category: string | undefined) {
+  const key = String(category || "").trim().toUpperCase();
+  return key === "CIGARETTE" || key === "CIGARETTES";
+}
+
+function cigarettePriceLabel(price: string) {
+  const display = getItemPriceDisplay(price).display;
+  return display || "Ask staff for the current price";
+}
+
+function cigarettePriceValue(price: string) {
+  return String(price || "").match(/[0-9]+(?:\.[0-9]{1,2})?/)?.[0];
+}
+
 export default async function NativeCigarettesKingstonRoadPage() {
   if (!toPublicCigaretteState(await getCigaretteSnapshot()).web) redirect("/items/vapes");
+  const { items } = await getLiveMenu();
+  const cigarettes = items.filter((item) => isCigaretteCategory(item.category));
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: STORE_NAP.homeUrl },
+      { "@type": "ListItem", position: 2, name: "Native Cigarettes Kingston Road", item: PAGE_URL },
+    ],
+  };
+  const itemListJsonLd = cigarettes.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Live cigarette packs and cartons at Main Kingston Cannabis",
+        numberOfItems: cigarettes.length,
+        itemListElement: cigarettes.map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Product",
+            name: item.name,
+            sku: item.sku,
+            image: item.image || undefined,
+            url: `${STORE_NAP.homeUrl}/item/${item.slug}`,
+            offers: cigarettePriceValue(item.price)
+              ? {
+                  "@type": "Offer",
+                  priceCurrency: "CAD",
+                  price: cigarettePriceValue(item.price),
+                  availability: "https://schema.org/InStock",
+                  url: `${STORE_NAP.homeUrl}/item/${item.slug}`,
+                }
+              : undefined,
+          },
+        })),
+      }
+    : null;
   return (
     <>
       <JsonLd data={lpFaqPageJsonLd(CIGARETTES_LP_FAQS, PAGE_URL)} />
+      <JsonLd data={breadcrumbJsonLd} />
+      {itemListJsonLd ? <JsonLd data={itemListJsonLd} /> : null}
       <main className={styles.main}>
         <Navbar />
         <CigaretteSeasonalNotice sticky />
@@ -57,6 +115,16 @@ export default async function NativeCigarettesKingstonRoadPage() {
             Adults 19+ only. Tobacco is addictive. Whatever carton or pack lines
             are posted today stay on the cigarette category.
           </p>
+
+          <section>
+            <h2 className={styles.sectionTitle}>Packs and cartons only at Kingston Rd and Main St</h2>
+            <p>
+              Main Kingston Cannabis sells cigarette packs and cartons only at
+              this Upper Beaches counter. Adults 19+ need valid photo ID. Read
+              each live row as a pack or a carton, then match that unit to the
+              posted price. Tobacco is addictive.
+            </p>
+          </section>
 
           <section className={styles.nap} aria-labelledby="cigarettes-nap-title">
             <h2 id="cigarettes-nap-title" className={styles.sectionTitle}>Same NAP as the homepage hub</h2>
@@ -91,6 +159,53 @@ export default async function NativeCigarettesKingstonRoadPage() {
                 Homepage visit hub
               </Link>
             </div>
+          </section>
+
+          <section className={localStyles.productSection} aria-labelledby="cigarettes-live-grid-title">
+            <h2 id="cigarettes-live-grid-title" className={styles.sectionTitle}>
+              Live cigarette packs and cartons
+            </h2>
+            <p>
+              Names, pictures, and prices below come from the store&apos;s live
+              menu for 615 Kingston Rd. A listed pack or carton can change
+              before you reach Kingston Rd and Main St. This page does not
+              invent a brand, a price, or a stock count.
+            </p>
+            {cigarettes.length > 0 ? (
+              <div className={localStyles.productGrid}>
+                {cigarettes.map((item) => (
+                  <Link
+                    className={localStyles.productCard}
+                    href={`/item/${item.slug}`}
+                    key={item.sku}
+                  >
+                    <div className={localStyles.productMedia}>
+                      {item.image ? (
+                        <SafeImage
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className={localStyles.productImage}
+                        />
+                      ) : (
+                        <span className={localStyles.productPlaceholder}>{item.name[0]}</span>
+                      )}
+                    </div>
+                    <div className={localStyles.productBody}>
+                      <strong className={localStyles.productName}>{item.name}</strong>
+                      <span className={localStyles.productPrice}>{cigarettePriceLabel(item.price)}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className={localStyles.fallback}>
+                The live cigarette feed is empty or gated right now. Open{" "}
+                <Link href={PATHS.itemsCigarettes}>/items/cigarettes</Link> for
+                the current category, or call{" "}
+                <a href={`tel:${STORE_NAP.phoneIntl}`}>{STORE_NAP.phoneDisplay}</a>.
+              </p>
+            )}
           </section>
 
           <section>
@@ -130,6 +245,34 @@ export default async function NativeCigarettesKingstonRoadPage() {
               <Link href={HOURS_LP_PATH}>24-hour Kingston Road dispensary</Link>{" "}
               page. Nicotine devices are a different list — use{" "}
               <Link href={VAPE_LP_PATH}>nicotine vape on the Kingston Road Beach corridor</Link>.
+            </p>
+          </section>
+
+          <section>
+            <h2 className={styles.sectionTitle}>Walk-in and delivery details for this Upper Beaches door</h2>
+            <ul className={localStyles.visitFacts}>
+              <li>
+                Address: {STORE_NAP.streetAddress}, Toronto, ON {STORE_NAP.postalCode}
+              </li>
+              <li>Hours: open 24 hours daily ({STORE_NAP.hoursLabel})</li>
+              <li>
+                Phone:{" "}
+                <a href={`tel:${STORE_NAP.phoneIntl}`}>{STORE_NAP.phoneDisplay}</a>
+              </li>
+              <li>
+                Pocket: {STORE_NAP.intersection}, {STORE_NAP.neighborhood} (East Toronto)
+              </li>
+            </ul>
+            <p>
+              Walk-in retail at 615 Kingston Rd stays open 24 hours daily for
+              adults 19+ with valid photo ID. Cigarette packs and cartons are
+              sold at that Kingston Road counter. Weed delivery from this shop
+              is a separate dispatcher path on the{" "}
+              <Link href={PATHS.deliveryCatalog}>delivery menu</Link>: the live
+              menu states a $60 product minimum, and the dispatcher confirms
+              destination eligibility. For packs and cartons in hand, walk in
+              or call{" "}
+              <a href={`tel:${STORE_NAP.phoneIntl}`}>{STORE_NAP.phoneDisplay}</a>.
             </p>
           </section>
 
