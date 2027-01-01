@@ -1,4 +1,5 @@
 "use client";
+import SetbCard from "./SetbCard";
 import { isNicotineItem } from "../tv/flashMessages";
 import { CIGARETTE_FLASH_MESSAGE, isCigaretteFlashWindow } from "../tv/flashMessages";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -395,6 +396,9 @@ export default function TV2Page() {
                 );
               }
 
+              if (card.id === "CIGARETTES" && tvCigShow && filtered.length) {
+                return <SetbCard postersOn={!daytime} key={card.id} title={title} items={filtered} />;
+              }
               return (
                 <ItemCard key={card.id} title={title} accent={card.accent}
                   items={filtered} hiIdx={highlights[card.id]||0} preset={card.preset}
